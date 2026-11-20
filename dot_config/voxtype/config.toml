@@ -40,7 +40,7 @@ enabled = false
 # List devices with: voxtype info devices
 # (or `arecord -L`). This takes an ALSA device name, not a PulseAudio
 # or PipeWire source name -- names from `pactl list sources` will not work.
-device = "default"
+device = "pipewire"
 
 # Sample rate in Hz (whisper expects 16000)
 sample_rate = 16000
@@ -287,6 +287,10 @@ on_recording_stop = false
 
 # Show notification with transcribed text after transcription completes
 on_transcription = false
+
+# Keep Voxtype from showing a desktop notification when it discards a
+# recording without speech. Quickshell handles the dictation state display.
+on_no_speech = false
 
 # Notification urgency level: "low", "normal", or "critical".
 # On GNOME, "low" notifications are delivered to the drawer without a popup banner.
