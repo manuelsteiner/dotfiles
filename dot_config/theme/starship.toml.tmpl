@@ -4,6 +4,7 @@ format = """
 $directory\
 $sudo\
 ${env_var.ZMX_SESSION}\
+$nix_shell\
 $git_branch\
 {{ if eq .role "work" }}${env_var.DEPLOYMENT_CREDS}\
 {{ end }}$character\
@@ -31,6 +32,10 @@ variable = "ZMX_SESSION"
 format = "[in $env_value ]($style)"
 style = "fg:subtle"
 description = "The current zmx session name"
+
+[nix_shell]
+format = "[in nix ]($style)"
+style = "fg:blue"
 
 [git_branch]
 format = '[on $branch ]($style)'
