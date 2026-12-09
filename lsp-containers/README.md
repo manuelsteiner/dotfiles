@@ -87,7 +87,7 @@ responses need no translation. No SELinux on this host, so no `:z`/`:Z`.
 | gopls | gopls | none | `~/go/pkg/mod` | Go toolchain in image; `GOTOOLCHAIN=local`, `GOFLAGS=-mod=readonly`; run `go mod download` on host |
 | lua_ls | lua-language-server | none | `/usr/share/hypr/stubs`, `$VIMRUNTIME` | resolves Hyprland `hl` + Neovim `vim` globals |
 | markdown_oxide | markdown-oxide | none | — | file watching is client-side in Neovim |
-| nil_ls | nil | none | — | built from source (no upstream binaries); `nixfmt` baked in for formatting; no `nix`/store, so flake inputs are not evaluated |
+| nil_ls | nil | none | `/nix/store` (if present) | built from source (no upstream binaries); `nix` + `nixfmt` baked in; `nix eval --read-only` maps `flake.lock` hashes to store paths using a throwaway store and XDG dirs under `/tmp`; inputs are read from the host store but never evaluated, fetched or built |
 | phpactor | phpactor | none | — | reads `vendor/` via project mount; run `composer install` on host; index cache is cold each start (tmpfs HOME) |
 | qmlls | qmlls | none | — | Qt + Quickshell QML modules baked in; frozen to an Arch archive snapshot |
 | rust_analyzer | rust-analyzer | none | `~/.cargo/registry` (ro, same absolute path) | toolchain + rust-src in image; `cargo check` runs offline against mounted crate sources; `CARGO_HOME` is a writable tmpfs at `~/.cargo` so go-to-definition into a dependency returns a host-openable path; needs a prior host `cargo fetch`/build |

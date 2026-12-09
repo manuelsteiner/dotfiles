@@ -1,13 +1,16 @@
 # nil (Nix language server). Upstream publishes no release binaries, so nil is
 # built from source at the commit NIL_COMMIT (the NIL_VERSION tag, pinned by SHA
 # so a moved tag fails the build). `cargo build --locked` verifies every crate
-# against Cargo.lock's registry checksums. Debian's nix-bin is needed only at
-# build time: nil's build script asks `nix eval` for the builtins list.
+# against Cargo.lock's registry checksums. Debian's nix-bin is needed at build
+# time (nil's build script asks `nix eval` for the builtins list) and at runtime:
+# when a flake.lock exists, nil runs `nix eval` against a dummy store to turn
+# each input's narHash into its store path. Neither needs a daemon, a store or
+# network.
 #
 # nixfmt is baked in for `textDocument/formatting`. Its static release binary
 # has a GitHub-published digest, copied into NIXFMT_SHA256.
 #
-# No `nix` binary or /nix/store in the image: flake-input evaluation
+# There is no /nix/store and no network, so flake-input evaluation
 # (`nix.flake.autoEvalInputs`) and `nix flake archive` stay off. Syntax,
 # name resolution, completion, rename and diagnostics are fully local.
 FROM docker.io/library/rust:1-slim-trixie AS build
@@ -42,6 +45,14 @@ RUN --mount=type=secret,id=company_ca,required=false \
     if [ -e /tmp/company-ca-bundle ]; then mv /tmp/company-ca-bundle /etc/ssl/certs/ca-certificates.crt; fi
 
 FROM docker.io/library/debian:trixie-slim
+
+RUN --mount=type=secret,id=company_ca,required=false \
+    set -e; \
+    apt_ca=; \
+    if [ -r /run/secrets/company_ca ]; then apt_ca='-o Acquire::https::CaInfo=/run/secrets/company_ca'; fi; \
+    apt-get $apt_ca update \
+ && apt-get $apt_ca install -y --no-install-recommends nix-bin \
+ && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /usr/local/bin/nil /usr/local/bin/nil
 COPY --from=build /usr/local/bin/nixfmt /usr/local/bin/nixfmt

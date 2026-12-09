@@ -19,7 +19,7 @@
 --   gopls                   none  ~/go/pkg/mod (ro)                        consume modules; Go + GOTOOLCHAIN=local in image
 --   lua_ls                  none  /usr/share/hypr/stubs, $VIMRUNTIME (ro)  resolve Hyprland hl + Neovim vim globals
 --   markdown_oxide          none  -                                       file watching is client-side (Neovim)
---   nil_ls                  none  -                                       nixfmt in image; no nix/store, so no flake-input eval
+--   nil_ls                  none  /nix/store (ro, if present)             nix eval uses a throwaway store in /tmp
 --   phpactor                none  -                                       vendor/ resolves (same-path mount)
 --   qmlls                   none  -                                       Qt + Quickshell QML baked into image
 --   rust_analyzer           none  ~/.cargo/registry (ro, same path)        crate sources for go-to-def; toolchain + rust-src in image
@@ -47,6 +47,7 @@ local cargo_home = home .. "/.cargo"
 local cargo_registry = cargo_home .. "/registry"
 
 local ansible_collections = home .. "/.ansible/collections"
+local nix_store = "/nix/store"
 
 local servers = {
   ansiblels = {
@@ -107,7 +108,23 @@ local servers = {
 
   markdown_oxide = { image = "localhost/nvim-lsp/markdown-oxide:local" },
 
-  nil_ls = { image = "localhost/nvim-lsp/nil:local" },
+  nil_ls = {
+    image = "localhost/nvim-lsp/nil:local",
+    -- With a flake.lock, nil runs `nix eval --read-only` to compute each input's
+    -- store path. Point nix at a throwaway local store and XDG dirs under /tmp:
+    -- otherwise it falls back to the passwd home (the rw project mount) for its
+    -- state. Store paths still use the logical /nix/store, where the host store
+    -- (if any) is mounted read-only so locked inputs on disk resolve for
+    -- navigation. Nothing is fetched or built.
+    volumes = vim.uv.fs_stat(nix_store) and { nix_store .. ":" .. nix_store .. ":ro" } or nil,
+    env = {
+      NIX_CONFIG = "store = /tmp/nix",
+      XDG_CACHE_HOME = "/tmp/xdg/cache",
+      XDG_CONFIG_HOME = "/tmp/xdg/config",
+      XDG_DATA_HOME = "/tmp/xdg/data",
+      XDG_STATE_HOME = "/tmp/xdg/state",
+    },
+  },
 
   phpactor = { image = "localhost/nvim-lsp/phpactor:local" },
 
@@ -217,8 +234,8 @@ vim.lsp.config("tailwindcss", {
   end,
 })
 
--- nixfmt is baked into the nil image. The container has no `nix` binary and no
--- /nix/store, so flake-input evaluation and archiving stay off.
+-- nixfmt is baked into the nil image. There is no network and no writable store,
+-- so flake-input evaluation and archiving stay off.
 vim.lsp.config("nil_ls", {
   settings = {
     ["nil"] = {
