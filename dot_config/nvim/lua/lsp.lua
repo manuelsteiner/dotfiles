@@ -19,6 +19,7 @@
 --   gopls                   none  ~/go/pkg/mod (ro)                        consume modules; Go + GOTOOLCHAIN=local in image
 --   lua_ls                  none  /usr/share/hypr/stubs, $VIMRUNTIME (ro)  resolve Hyprland hl + Neovim vim globals
 --   markdown_oxide          none  -                                       file watching is client-side (Neovim)
+--   nil_ls                  none  -                                       nixfmt in image; no nix/store, so no flake-input eval
 --   phpactor                none  -                                       vendor/ resolves (same-path mount)
 --   qmlls                   none  -                                       Qt + Quickshell QML baked into image
 --   rust_analyzer           none  ~/.cargo/registry (ro, same path)        crate sources for go-to-def; toolchain + rust-src in image
@@ -106,6 +107,8 @@ local servers = {
 
   markdown_oxide = { image = "localhost/nvim-lsp/markdown-oxide:local" },
 
+  nil_ls = { image = "localhost/nvim-lsp/nil:local" },
+
   phpactor = { image = "localhost/nvim-lsp/phpactor:local" },
 
   qmlls = {
@@ -168,6 +171,7 @@ vim.lsp.enable({
   "jsonls",
   "lua_ls",
   "markdown_oxide",
+  "nil_ls",
   "phpactor",
   "qmlls",
   "rust_analyzer",
@@ -211,6 +215,17 @@ vim.lsp.config("tailwindcss", {
       editor = { tabSize = vim.lsp.util.get_effective_tabstop() },
     })
   end,
+})
+
+-- nixfmt is baked into the nil image. The container has no `nix` binary and no
+-- /nix/store, so flake-input evaluation and archiving stay off.
+vim.lsp.config("nil_ls", {
+  settings = {
+    ["nil"] = {
+      formatting = { command = { "nixfmt" } },
+      nix = { flake = { autoArchive = false, autoEvalInputs = false } },
+    },
+  },
 })
 
 -- ~/.config/quickshell has no .git; give qmlls markers that identify it as the

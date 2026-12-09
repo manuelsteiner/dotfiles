@@ -1,0 +1,49 @@
+# nil (Nix language server). Upstream publishes no release binaries, so nil is
+# built from source at the commit NIL_COMMIT (the NIL_VERSION tag, pinned by SHA
+# so a moved tag fails the build). `cargo build --locked` verifies every crate
+# against Cargo.lock's registry checksums. Debian's nix-bin is needed only at
+# build time: nil's build script asks `nix eval` for the builtins list.
+#
+# nixfmt is baked in for `textDocument/formatting`. Its static release binary
+# has a GitHub-published digest, copied into NIXFMT_SHA256.
+#
+# No `nix` binary or /nix/store in the image: flake-input evaluation
+# (`nix.flake.autoEvalInputs`) and `nix flake archive` stay off. Syntax,
+# name resolution, completion, rename and diagnostics are fully local.
+FROM docker.io/library/rust:1-slim-trixie AS build
+
+RUN --mount=type=secret,id=company_ca,required=false \
+    set -e; \
+    apt_ca=; \
+    if [ -r /run/secrets/company_ca ]; then apt_ca='-o Acquire::https::CaInfo=/run/secrets/company_ca'; fi; \
+    apt-get $apt_ca update \
+ && apt-get $apt_ca install -y --no-install-recommends git curl ca-certificates nix-bin \
+ && rm -rf /var/lib/apt/lists/*
+
+ARG NIL_VERSION
+ARG NIL_COMMIT
+ARG NIXFMT_VERSION
+ARG NIXFMT_SHA256
+
+RUN --mount=type=secret,id=company_ca,required=false \
+    set -eux; \
+    if [ -r /run/secrets/company_ca ]; then \
+      cp /etc/ssl/certs/ca-certificates.crt /tmp/company-ca-bundle; \
+      cat /run/secrets/company_ca >> /etc/ssl/certs/ca-certificates.crt; \
+    fi; \
+    git clone --depth 1 --branch "${NIL_VERSION}" https://github.com/oxalica/nil.git /src; \
+    test "$(git -C /src rev-parse HEAD)" = "${NIL_COMMIT}"; \
+    cargo build --manifest-path /src/Cargo.toml --release --locked -p nil; \
+    install -m 0755 /src/target/release/nil /usr/local/bin/nil; \
+    curl -fsSL -o /tmp/nixfmt \
+      "https://github.com/NixOS/nixfmt/releases/download/v${NIXFMT_VERSION}/nixfmt"; \
+    echo "${NIXFMT_SHA256}  /tmp/nixfmt" | sha256sum -c -; \
+    install -m 0755 /tmp/nixfmt /usr/local/bin/nixfmt; \
+    if [ -e /tmp/company-ca-bundle ]; then mv /tmp/company-ca-bundle /etc/ssl/certs/ca-certificates.crt; fi
+
+FROM docker.io/library/debian:trixie-slim
+
+COPY --from=build /usr/local/bin/nil /usr/local/bin/nil
+COPY --from=build /usr/local/bin/nixfmt /usr/local/bin/nixfmt
+
+ENTRYPOINT ["nil"]
