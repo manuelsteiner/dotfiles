@@ -58,6 +58,7 @@ save_right_workspaces() {
                 .[] |
                 select(.monitor == $monitor and .type == "normal") |
                 select((.name | ascii_downcase | contains("multimedia")) | not) |
+                select(.windows > 0 or .id == $active) |
                 {name, id}
               ]}' >"$temporary_file"
     mv "$temporary_file" "$workspace_state"
@@ -81,9 +82,11 @@ saved_workspaces_are_on() {
 
     while IFS= read -r workspace_id; do
         [[ -n "$workspace_id" ]] || continue
-        if ! hyprctl workspaces -j |
+        # Hyprland destroys empty workspaces once they are no longer shown, so a
+        # saved workspace that no longer exists has nothing left to restore.
+        if hyprctl workspaces -j |
             jq -e --arg monitor "$target_monitor" --argjson id "$workspace_id" \
-                'any(.[]; .id == $id and .monitor == $monitor)' >/dev/null; then
+                'any(.[]; .id == $id and .monitor != $monitor)' >/dev/null; then
             return 1
         fi
     done < <(jq -r '.workspaces[].id' "$workspace_state")
