@@ -162,6 +162,12 @@ hl.config({
         cm_auto_hdr = 1,
     },
 
+    binds = {
+        -- Use the default fullscreen handler for client (e.g. video) requests,
+        -- so the scrolling layout restores columns correctly afterwards.
+        client_requested_fs_uses_layout_handler = false,
+    },
+
     misc = {
         force_default_wallpaper = -1,
         disable_hyprland_logo   = false,
@@ -305,7 +311,7 @@ hl.bind(mainMod .. " + F", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(cmdMod  .. " + C", hl.dsp.window.center())
 
 -- Full screen
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", layout_aware = false }))
 
 -- Move focus with mainMod + vim movement keys
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "l" }))
