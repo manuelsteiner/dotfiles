@@ -313,11 +313,14 @@ hl.bind(cmdMod  .. " + C", hl.dsp.window.center())
 -- Full screen
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", layout_aware = false }))
 
--- Move focus with mainMod + vim movement keys
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "l" }))
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "d" }))
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "u" }))
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "r" }))
+-- Move focus with mainMod + vim movement keys (also bound inside the resize submap)
+local function bindFocusKeys()
+    hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "l" }))
+    hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "d" }))
+    hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "u" }))
+    hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "r" }))
+end
+bindFocusKeys()
 
 -- Move window with mainMod + SHIFT + vim movement keys
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
@@ -354,7 +357,8 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" })
 
 -- Resize submap: mainMod + R, then h/l to change column width (scrolling layout
 -- fractions), j/k to resize the window vertically. Hold to repeat, SHIFT for fine
--- steps. Escape/Return or any other key exits.
+-- steps, mainMod + h/j/k/l to move focus without leaving. Escape/Return or any
+-- other key exits.
 hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
 
 -- Highlight the active border while a submap is on, so it's obvious keys are captured.
@@ -372,6 +376,12 @@ hl.define_submap("resize", function()
     hl.bind("j",         hl.dsp.window.resize({ x = 0, y = 100,  relative = true }), { repeating = true })
     hl.bind("SHIFT + k", hl.dsp.window.resize({ x = 0, y = -20,  relative = true }), { repeating = true })
     hl.bind("SHIFT + j", hl.dsp.window.resize({ x = 0, y = 20,   relative = true }), { repeating = true })
+    bindFocusKeys()
+    -- Releasing a modifier pressed inside the submap would otherwise hit the
+    -- catchall and exit; re-entering the submap makes these a no-op.
+    for _, mod in ipairs({ "Shift_L", "Shift_R", "Alt_L", "Alt_R" }) do
+        hl.bind(mod, hl.dsp.submap("resize"), { release = true, ignore_mods = true })
+    end
     hl.bind("escape", hl.dsp.submap("reset"))
     hl.bind("return", hl.dsp.submap("reset"))
     hl.bind("catchall", hl.dsp.submap("reset"), { release = true })
