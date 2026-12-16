@@ -230,7 +230,7 @@ hl.bind(cmdMod  .. " + Q",         hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit())
 
 -- Reload Hyprland and Quickshell
-hl.bind(mainMod .. " + R",         hl.dsp.exec_cmd("hyprctl reload"))
+hl.bind(mainMod .. " + CTRL + R",  hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("pkill quickshell; hyprctl dispatch 'hl.dsp.exec_cmd(\"quickshell\")'"))
 
 -- Switch display output (locked = works while session is locked)
@@ -351,6 +351,17 @@ end
 -- Special workspace
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
+
+-- Resize submap: mainMod + R, then h/j/k/l (hold to repeat); any other key exits
+hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
+hl.define_submap("resize", function()
+    hl.bind("h", hl.dsp.window.resize({ x = -100, y = 0, relative = true }), { repeating = true })
+    hl.bind("l", hl.dsp.window.resize({ x = 100, y = 0, relative = true }), { repeating = true })
+    hl.bind("k", hl.dsp.window.resize({ x = 0, y = -100, relative = true }), { repeating = true })
+    hl.bind("j", hl.dsp.window.resize({ x = 0, y = 100, relative = true }), { repeating = true })
+    hl.bind("escape", hl.dsp.submap("reset"))
+    hl.bind("catchall", hl.dsp.submap("reset"), { release = true })
+end)
 
 -- Hyprscrolling: swap columns
 hl.bind(mainMod .. " + SHIFT + period", hl.dsp.layout("swapcol r"))
