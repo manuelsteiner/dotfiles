@@ -59,7 +59,6 @@ local passwordManager = "env QT_QPA_PLATFORM=wayland ECORE_EVAS_ENGINE=wayland_e
 local menu            = "fuzzel"
 local windows         = os.getenv("HOME") .. "/.config/fuzzel/scripts/windows.sh"
 local displayoutput   = os.getenv("HOME") .. "/.config/hypr/scripts/displayoutput.sh"
-local colresize       = os.getenv("HOME") .. "/.config/hypr/scripts/colresize.sh"
 
 
 ---------------------
@@ -354,15 +353,14 @@ hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
 
 -- Resize submap: mainMod + R, then h/l to change column width (scrolling layout
--- fractions; the neighbouring column shrinks/grows to match, see colresize.sh),
--- j/k to resize the window vertically. Hold to repeat, SHIFT for fine
+-- fractions), j/k to resize the window vertically. Hold to repeat, SHIFT for fine
 -- steps. Escape/Return or any other key exits.
 hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
 hl.define_submap("resize", function()
-    hl.bind("h",         hl.dsp.exec_cmd(colresize .. " -0.1"),  { repeating = true })
-    hl.bind("l",         hl.dsp.exec_cmd(colresize .. " +0.1"),  { repeating = true })
-    hl.bind("SHIFT + h", hl.dsp.exec_cmd(colresize .. " -0.02"), { repeating = true })
-    hl.bind("SHIFT + l", hl.dsp.exec_cmd(colresize .. " +0.02"), { repeating = true })
+    hl.bind("h",         hl.dsp.layout("colresize -0.1"),  { repeating = true })
+    hl.bind("l",         hl.dsp.layout("colresize +0.1"),  { repeating = true })
+    hl.bind("SHIFT + h", hl.dsp.layout("colresize -0.02"), { repeating = true })
+    hl.bind("SHIFT + l", hl.dsp.layout("colresize +0.02"), { repeating = true })
     hl.bind("k",         hl.dsp.window.resize({ x = 0, y = -100, relative = true }), { repeating = true })
     hl.bind("j",         hl.dsp.window.resize({ x = 0, y = 100,  relative = true }), { repeating = true })
     hl.bind("SHIFT + k", hl.dsp.window.resize({ x = 0, y = -20,  relative = true }), { repeating = true })
