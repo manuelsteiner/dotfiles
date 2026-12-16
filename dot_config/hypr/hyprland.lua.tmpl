@@ -230,8 +230,8 @@ hl.bind(cmdMod  .. " + Q",         hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit())
 
 -- Reload Hyprland and Quickshell
-hl.bind(mainMod .. " + CTRL + R",  hl.dsp.exec_cmd("hyprctl reload"))
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("pkill quickshell; hyprctl dispatch 'hl.dsp.exec_cmd(\"quickshell\")'"))
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
+hl.bind(mainMod .. " + CTRL + R",  hl.dsp.exec_cmd("pkill quickshell; hyprctl dispatch 'hl.dsp.exec_cmd(\"quickshell\")'"))
 
 -- Switch display output (locked = works while session is locked)
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(displayoutput), { locked = true })
