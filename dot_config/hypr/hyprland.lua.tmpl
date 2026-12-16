@@ -352,14 +352,21 @@ end
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
 
--- Resize submap: mainMod + R, then h/j/k/l (hold to repeat); any other key exits
+-- Resize submap: mainMod + R, then h/l to change column width (scrolling layout
+-- fractions), j/k to resize the window vertically. Hold to repeat, SHIFT for fine
+-- steps. Escape/Return or any other key exits.
 hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
 hl.define_submap("resize", function()
-    hl.bind("h", hl.dsp.window.resize({ x = -100, y = 0, relative = true }), { repeating = true })
-    hl.bind("l", hl.dsp.window.resize({ x = 100, y = 0, relative = true }), { repeating = true })
-    hl.bind("k", hl.dsp.window.resize({ x = 0, y = -100, relative = true }), { repeating = true })
-    hl.bind("j", hl.dsp.window.resize({ x = 0, y = 100, relative = true }), { repeating = true })
+    hl.bind("h",         hl.dsp.layout("colresize -0.1"),  { repeating = true })
+    hl.bind("l",         hl.dsp.layout("colresize +0.1"),  { repeating = true })
+    hl.bind("SHIFT + h", hl.dsp.layout("colresize -0.02"), { repeating = true })
+    hl.bind("SHIFT + l", hl.dsp.layout("colresize +0.02"), { repeating = true })
+    hl.bind("k",         hl.dsp.window.resize({ x = 0, y = -100, relative = true }), { repeating = true })
+    hl.bind("j",         hl.dsp.window.resize({ x = 0, y = 100,  relative = true }), { repeating = true })
+    hl.bind("SHIFT + k", hl.dsp.window.resize({ x = 0, y = -20,  relative = true }), { repeating = true })
+    hl.bind("SHIFT + j", hl.dsp.window.resize({ x = 0, y = 20,   relative = true }), { repeating = true })
     hl.bind("escape", hl.dsp.submap("reset"))
+    hl.bind("return", hl.dsp.submap("reset"))
     hl.bind("catchall", hl.dsp.submap("reset"), { release = true })
 end)
 
