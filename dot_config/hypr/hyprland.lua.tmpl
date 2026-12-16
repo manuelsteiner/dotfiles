@@ -356,6 +356,13 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" })
 -- fractions), j/k to resize the window vertically. Hold to repeat, SHIFT for fine
 -- steps. Escape/Return or any other key exits.
 hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
+
+-- Highlight the active border while a submap is on, so it's obvious keys are captured.
+local submapBorders = { resize = c.blue }
+hl.on("keybinds.submap", function(submap)
+    local name = type(submap) == "table" and (submap.name or submap.submap) or submap
+    hl.config({ general = { col = { active_border = submapBorders[name] or c.red } } })
+end)
 hl.define_submap("resize", function()
     hl.bind("h",         hl.dsp.layout("colresize -0.1"),  { repeating = true })
     hl.bind("l",         hl.dsp.layout("colresize +0.1"),  { repeating = true })
